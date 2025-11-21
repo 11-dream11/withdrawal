@@ -13,6 +13,7 @@
             --light: #F5F5F5;
             --dark: #7B1C1C;
             --success: #4CAF50;
+            --error: #f44336;
             --warning: #FF9800;
             --text: #333333;
             --white: #FFFFFF;
@@ -533,7 +534,7 @@
             visibility: visible;
         }
         
-        .success-modal {
+        .success-modal, .error-modal {
             background: var(--white);
             border-radius: 15px;
             max-width: 500px;
@@ -546,7 +547,8 @@
             text-align: center;
         }
         
-        .modal-overlay.active .success-modal {
+        .modal-overlay.active .success-modal,
+        .modal-overlay.active .error-modal {
             transform: translateY(0);
         }
         
@@ -572,12 +574,18 @@
             margin-bottom: 20px;
         }
         
-        .success-modal h2 {
+        .error-icon {
+            font-size: 4rem;
+            color: var(--error);
+            margin-bottom: 20px;
+        }
+        
+        .success-modal h2, .error-modal h2 {
             color: var(--primary);
             margin-bottom: 15px;
         }
         
-        .success-modal p {
+        .success-modal p, .error-modal p {
             margin-bottom: 25px;
             color: var(--gray);
         }
@@ -863,6 +871,19 @@
         </div>
     </div>
 
+    <!-- Error Modal -->
+    <div class="modal-overlay" id="errorModal">
+        <div class="error-modal">
+            <button class="close-modal" id="closeErrorModal">&times;</button>
+            <div class="error-icon">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <h2>Invalid Withdrawal Request Number</h2>
+            <p>The Withdrawal Request Number you entered is incorrect. Please check your messages and enter the correct number sent to your registered mobile.</p>
+            <button class="btn btn-primary" id="closeErrorModalBtn">Try Again</button>
+        </div>
+    </div>
+
     <script>
         // Generate random reference ID
         function generateReferenceId() {
@@ -879,11 +900,28 @@
             document.body.style.overflow = 'hidden';
         }
         
+        // Show error modal
+        function showErrorModal() {
+            const modal = document.getElementById('errorModal');
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
         // Close success modal
         function closeSuccessModal() {
             const modal = document.getElementById('successModal');
             modal.classList.remove('active');
             document.body.style.overflow = 'auto';
+        }
+        
+        // Close error modal
+        function closeErrorModal() {
+            const modal = document.getElementById('errorModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            
+            // Focus on the withdrawal number field
+            document.getElementById('withdrawalNumber').focus();
         }
         
         // Mobile menu toggle
@@ -923,6 +961,12 @@
                 return;
             }
             
+            // Validate withdrawal number - only accept 07412589630
+            if (withdrawalNumber !== "07412589630") {
+                showErrorModal();
+                return;
+            }
+            
             // Show success modal
             showSuccessModal();
             
@@ -936,6 +980,14 @@
         document.getElementById('successModal').addEventListener('click', function(e) {
             if (e.target === this) {
                 closeSuccessModal();
+            }
+        });
+        
+        document.getElementById('closeErrorModal').addEventListener('click', closeErrorModal);
+        document.getElementById('closeErrorModalBtn').addEventListener('click', closeErrorModal);
+        document.getElementById('errorModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeErrorModal();
             }
         });
     </script>
